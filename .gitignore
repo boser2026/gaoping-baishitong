@@ -1,2 +1,3 @@
-_tools/shot*.png
-_tools/shot*.jpg.DS_Store
+_tools/shot*
+.DS_Store
+Thumbs.db
