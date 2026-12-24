@@ -374,6 +374,39 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr
   .card h3{font-size:16.5px}
   .gallery img{height:160px}
 }
+/* ===== 手机适配 ===== */
+@media(max-width:720px){
+  html,body{overflow-x:hidden}
+  .topbar{flex-wrap:wrap;gap:8px 10px;padding:10px 14px}
+  .brand{flex:1 1 auto;min-width:0}
+  .brand b{font-size:15px}
+  .topnav{margin-left:0;order:3;width:100%;justify-content:space-between;gap:4px}
+  .topnav button{white-space:nowrap;padding:6px 8px;font-size:12.5px;flex:1 1 auto;text-align:center}
+  .authbar{order:2;margin-left:0;padding-left:0;border-left:0;gap:6px;white-space:nowrap;flex:0 0 auto}
+  .authbar .who{max-width:84px}
+  .topbar .seal{width:32px;height:32px;font-size:18px}
+  main{padding:0 14px 56px}
+  .hero{padding:22px 0 16px}
+  .eyebrow{margin-bottom:10px;letter-spacing:.3em}
+  .hero h1{font-size:clamp(30px,10.4vw,40px);letter-spacing:.06em}
+  .lede{margin-top:12px;font-size:13px;line-height:1.7}
+  .searchwrap{margin-top:18px}
+  .searchbox{padding:6px 6px 6px 12px;gap:6px}
+  #q{font-size:15px}
+  .mic{width:36px;height:36px}
+  .submit{height:36px;padding:0 14px;font-size:13px;letter-spacing:.08em}
+  .hotwords{gap:6px;margin-top:14px}
+  .hotwords button{font-size:12px;padding:4px 8px}
+  .stats{margin-top:20px}
+  .stats div{min-width:0;flex:1 1 45%;padding:8px 6px;font-size:11px}
+  .stats b,.stats strong{font-size:22px}
+  .guestbar{margin:16px 0 0;padding:8px 10px;font-size:12px;gap:4px 8px;justify-content:flex-start}
+  .filters{gap:8px 12px;padding:12px 0}
+  .drawer{width:100%;border-left:0}
+  .drawer-head{padding:14px 14px 10px}
+  .drawer-body{padding:0 14px 32px}
+  .modal-card{width:calc(100% - 28px);padding:20px 18px}
+}
 </style>
 </head>
 <body>

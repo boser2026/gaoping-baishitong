@@ -6,3 +6,6 @@ Thumbs.db
 _tools/*.jpg
 _tools/check.js
 _tools/test_*.html
+_tools/qrcode.js
+_tools/probe*.html
+_tools/dom.txt
