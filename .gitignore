@@ -2,3 +2,7 @@ _tools/shot*
 .DS_Store
 Thumbs.db
 *.lnk
+
+_tools/*.jpg
+_tools/check.js
+_tools/test_*.html
