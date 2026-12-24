@@ -2,7 +2,16 @@
 
 一个单文件的「高平」本地知识检索界面：大事小情、历史人文、文化故事、古建非遗、方言风物，都可以用一句话搜出来——文字、图像、声音，在同一个框里。
 
-在线地址：<https://mcnam6kh96x7.doubao.link/app/app_17mm0fj7y5x>
+公开地址（任何人可打开，注册后看全文）：<https://boser2026.github.io/gaoping-baishitong/>
+
+在线地址（豆包托管，仅创建者可见）：<https://mcnam6kh96x7.doubao.link/app/app_17mm0fj7y5x>
+
+## 账号与可见范围
+
+- **游客**：能看 50 条目录（标题、年代、地点、摘要、分类、标签）、时间轴、图集缩略图。
+- **注册用户**：登录后展开完整详情——全文、图像、音频播放、出处原文链接、相关条目。
+- 顶栏右侧可取登录 / 注册，注册只需用户名（≥2 字）+ 密码（≥6 位），不收费、不发邮件、不联网校验。
+- 账号是**本机账号**：用户名与密码（加盐 SHA-256）只存在这台设备浏览器的 localStorage（键 `gpb_users_v1` / `gpb_session_v1`），不上传任何服务器；换设备或清缓存需重新注册。纯前端门禁只防"随手看"，不能代替真正的服务端鉴权。
 
 ## 功能
 
@@ -28,13 +37,17 @@
 ## 文件
 
 ```
-高平百事通.html      # 全部内容：内联 CSS / JS / 50 条数据，双击即可运行
-assets/              # 图像与音频源文件（页面使用平台托管地址，这里是留档）
+高平百事通.html          # 在线母版：内联 CSS / JS / 50 条数据，媒体走平台托管地址
+高平百事通-离线版.html    # 离线版：媒体指向本地 assets/，断网可用
+index.html               # 离线版副本，GitHub Pages 入口
+assets/                  # 图像与音频源文件
   tiefosi.jpg  kaihua.jpg  yangtou.jpg  chongming.jpg  erlang.jpg
   changping.jpg  lianghu.jpg  bangzi.jpg  gbmap.jpg  shiwan.jpg
   fangyan_lite.wav  yangtou_audio_lite.wav  changping_audio_lite.wav
-_tools/              # 辅助脚本：音频转单声道、数据校验
+_tools/                  # 辅助脚本：音频转单声道、数据校验
 ```
+
+改完母版后要同步：`高平百事通-离线版.html`（13 个托管地址换回 `assets/…`）→ 复制成 `index.html` → 提交推送（Pages 自动重建）。
 
 ## 数据与来源
 
@@ -52,7 +65,7 @@ _tools/              # 辅助脚本：音频转单声道、数据校验
 - 桌面快捷方式「高平百事通」（Edge 应用窗口模式，无地址栏，像个独立小程序）；
 - 整个 `D:\Gpbst` 文件夹拷到 U 盘或别的电脑也能直接跑，唯一要求是同目录下有 `assets/`。
 
-在线版（需联网加载图片音频）：<https://mcnam6kh96x7.doubao.link/app/app_17mm0fj7y5x>
+在线版（需联网加载图片音频）：<https://boser2026.github.io/gaoping-baishitong/>
 
 ## 更新方式
 
