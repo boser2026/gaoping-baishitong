@@ -459,7 +459,7 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr
   </section>
 
   <div class="guestbar" id="guestBar" hidden>
-    <span>游客模式：可浏览 <b>50</b> 条目录与时间轴</span>
+    <span>游客模式：可浏览 <b id="guestCount">81</b> 条目录与时间轴</span>
     <button data-auth="register">注册</button>
     <button class="ghost" data-auth="login">登录</button>
     <span>后可看全文、图像、音频与出处</span>
@@ -504,7 +504,7 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr
   <div class="fin">
     <b>关于这个检索台</b>
     <div class="cols">
-      <div>收录 50 条高平条目，覆盖史事、古建、非遗、民俗、人物、风物、地名与今日高平，含 10 幅图像与 3 段声音。</div>
+      <div>收录 81 条高平条目，覆盖史事、古建、非遗、民俗、人物、风物、地名与今日高平；按来源分为本站整理、政府网、媒体报道、论文、公众号与抖音六类。</div>
       <div>文字依据高平市人民政府网、山西省文物局、山西博物院、人民网山西频道、山西省文旅厅等公开资料整理；图像来自上述公开报道。以图识物、以声存音，均为示意与导览用途。</div>
       <div>声音段由 AI 朗读生成，用于方言词条与导览示意，非实地录音。发现错漏，欢迎随时指出，我们继续补录。</div>
     </div>
@@ -2257,8 +2257,7 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr
   bind();
   renderAuthBar();
   refreshGuestUI();
-
-  // 支持 #d=条目id / #v=gallery 直接打开，便于分享定位
+  var gcEl=document.getElementById("guestCount"); if(gcEl) gcEl.textContent=DATA.length;
   function applyHash(){
     var h = location.hash.replace(/^#/, "");
     if(h.indexOf("d=") === 0){ openDetail(h.slice(2)); }
