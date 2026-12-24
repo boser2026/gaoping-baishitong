@@ -304,6 +304,14 @@ mark{background:rgba(169,138,85,.28);color:inherit;padding:0 1px;border-radius:1
 }
 .rel button:hover{border-color:var(--gold);color:var(--red)}
 .rel button em{font-style:normal;font-size:10.5px;color:var(--muted);flex:0 0 auto}
+.nearbox{border:1px dashed #d8cdb8;border-radius:10px;padding:10px 12px;margin:0 0 18px;background:#fdfaf3}
+.nearbox h5{margin:0 0 4px;font-size:12px;letter-spacing:.1em;color:#8a7c64;font-weight:600}
+.nearbox p.note{margin:0 0 8px;font-size:11.5px;color:#9c927e}
+.galwrap-title{grid-column:1/-1;font-family:var(--serif);font-size:15px;color:var(--red);border-left:3px solid var(--red);padding-left:8px;margin:14px 0 2px}
+.gallery figure.txtfig{background:#fdfaf4;border:1px solid #e6dcc8}
+.gallery figure.txtfig figcaption{padding:12px}
+.gallery figure.txtfig b{font-size:14.5px}
+.gallery figure.txtfig em{display:inline-block;font-style:normal;font-size:10.5px;color:#7a5b2e;border:1px solid #dcc9a6;border-radius:3px;padding:1px 5px;margin-bottom:6px}
 .srclink{
   display:inline-block;margin-top:6px;font-size:12px;color:var(--red);
   text-decoration:none;border-bottom:1px dotted var(--red);
@@ -494,6 +502,7 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr
       <div class="fgroup" id="mediaFilter"><em>载体</em></div>
       <div class="fgroup" id="catFilter"><em>门类</em></div>
       <div class="fgroup" id="kindFilter"><em>来源</em></div>
+<div class="fgroup" id="subFilter" style="display:none"><em>细分</em></div>
       <div class="fgroup" style="margin-left:auto">
         <em>排序</em>
         <select id="sort">
@@ -3626,7 +3635,7 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr
   }
 
   /* ===== 状态 ===== */
-  var state = { q:"", media:"all", cat:"all", kind:"all", sort:"relevance", view:"search",
+  var state = { q:"", media:"all", cat:"all", kind:"all", sub:"all", sort:"relevance", view:"search",
                 shown:60 };
   var KINDS = [
     ["all","全部"],["life","生活服务"],["gov","政府网"],["media","媒体报道"],["paper","论文"],["wechat","公众号"],["video","抖音"]
@@ -3814,6 +3823,9 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr
     if(state.kind !== "all"){
       list = list.filter(function(e){ return (e.kind || "site") === state.kind; });
     }
+    if(state.sub !== "all"){
+      list = list.filter(function(e){ return e.sub === state.sub; });
+    }
     if(state.q.trim()){
       list = list.map(function(e){ return {e:e, s:scoreEntry(e, terms)}; })
                  .filter(function(x){ return x.s > 0; })
@@ -3837,7 +3849,7 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr
   /* ===== 渲染：检索 ===== */
   function renderResults(){
     var r = filtered();
-    var sig = [state.q, state.media, state.cat, state.kind, state.sort].join("~");
+    var sig = [state.q, state.media, state.cat, state.kind, state.sub, state.sort].join("~");
     if(state._sig !== sig){ state._sig = sig; state.shown = 60; }
     var box = document.getElementById("results");
     var count = document.getElementById("resultCount");
@@ -3907,17 +3919,63 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr
   function renderGallery(){
     var list = DATA.filter(function(e){ return !!e.img; });
     var lock = isMember() ? "" : '<span class="glock">注册可见</span>';
-    document.getElementById("gallery").innerHTML = list.map(function(e){
+    var html = list.map(function(e){
       return '<figure data-id="' + esc(e.id) + '"' + (isMember() ? "" : ' class="lockedfig"') + ">" +
         lock +
         '<img src="' + href(e.img) + '" alt="' + esc(e.title) + '" loading="lazy">' +
         "<figcaption><b>" + esc(e.title) + "</b><span>" + esc(e.eraNote) + "</span></figcaption>" +
       "</figure>";
     }).join("");
+    var life = DATA.filter(function(e){ return !!e.sub; });
+    if(life.length){
+      html += '<div class="galwrap-title">身边 · 美食 / 消费 / 地图（共 ' + life.length + " 条）</div>";
+      html += life.map(function(e){
+        return '<figure class="txtfig" data-id="' + esc(e.id) + '"><figcaption>' +
+          "<em>" + esc(e.sub) + "</em><b>" + esc(e.title) + "</b>" +
+          '<span style="display:block;margin-top:4px;line-height:1.6">' + esc(e.summary) + "</span>" +
+          '<span style="display:block;margin-top:6px">' + esc(e.place) + "</span>" +
+        "</figcaption></figure>";
+      }).join("");
+    }
+    document.getElementById("gallery").innerHTML = html;
     document.getElementById("imgCount").textContent = list.length;
   }
 
   /* ===== 抽屉 ===== */
+  /* 周边与延伸：把“吃在古建旁 / 看点在身边”接上，按乡镇与主题关联，不宣称步行距离 */
+  var TOWNS = ["米山","陈区","河西","寺庄","神农","原村","马村","野川","三甲","建宁","北诗","石末","永录","南城","东城","北城"];
+  function townOf(e){
+    var text = (e.place || "") + " " + (e.tags || []).join(" ");
+    for(var i=0;i<TOWNS.length;i++){ if(text.indexOf(TOWNS[i]) > -1) return TOWNS[i]; }
+    return "";
+  }
+  function nearby(e){
+    var pool = DATA.filter(function(o){
+      if(o.id === e.id) return false;
+      if(o.cat === e.cat) return false;
+      return !!o.sub || (o.cat === "古建" && /开化寺|铁佛寺|崇明寺|姬氏民居|王报|良户|定林寺/.test(o.title));
+    });
+    var myTown = townOf(e);
+    var scored = pool.map(function(o){
+      var n = 0;
+      if(myTown && townOf(o) === myTown) n += 5;
+      if(o.sub) n += 2;
+      if(/游线|去哪|清单|夜|吃/.test(o.title)) n += 1;
+      return {o:o, n:n};
+    }).filter(function(x){ return x.n > 0; })
+      .sort(function(a,b){ return b.n - a.n; })
+      .slice(0,3)
+      .map(function(x){ return x.o; });
+    if(scored.length < 3){
+      var extra = DATA.filter(function(o){
+        return o.id !== e.id && (o.id === "s09" || o.id === "s08" || o.id === "t07" || o.id === "c05") &&
+          !scored.some(function(x){ return x.id === o.id; });
+      });
+      scored = scored.concat(extra).slice(0,3);
+    }
+    return scored;
+  }
+
   function related(e){
     var scored = DATA.filter(function(o){ return o.id !== e.id; }).map(function(o){
       var n = 0;
@@ -3981,6 +4039,16 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr
     h += "<h4>出处</h4><p style=\"font-size:12.5px;color:#7b7365;margin-bottom:4px\">" + esc(e.src.n) + "</p>" +
       '<a class="srclink" href="' + href(e.src.u) + '" target="_blank" rel="noopener">查看原文 ↗</a>';
     var rel = related(e);
+    var near = nearby(e);
+    if(near.length){
+      var townNote = townOf(e);
+      h += '<div class="nearbox"><h5>周边与延伸</h5><p class="note">' +
+        (townNote ? "按「" + esc(townNote) + "」同乡镇与主题关联" : "按主题关联") +
+        "，非地理距离排序；点开可看全文</p><div class=\"rel\">" +
+        near.map(function(o){
+          return '<button data-rel="' + esc(o.id) + '"><em>' + esc(o.cat) + (o.sub ? " · " + esc(o.sub) : "") + "</em>" + esc(o.title) + "</button>";
+        }).join("") + "</div></div>";
+    }
     if(rel.length){
       h += "<h4>相关条目</h4><div class=\"rel\">" + rel.map(function(o){
         return '<button data-rel="' + esc(o.id) + '"><em>' + esc(o.cat) + "</em>" + esc(o.title) + "</button>";
@@ -4100,7 +4168,34 @@ footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr
       var b = ev.target.closest("button[data-cat]");
       if(!b) return;
       state.cat = b.getAttribute("data-cat");
+      if(state.cat !== "身边"){ state.sub = "all"; }
+      var subBox0 = document.getElementById("subFilter");
+      if(subBox0){
+        subBox0.style.display = (state.cat === "身边") ? "flex" : "none";
+        Array.prototype.forEach.call(subBox0.querySelectorAll("button"), function(x){
+          x.setAttribute("aria-pressed", String(x.getAttribute("data-sub") === "all"));
+        });
+      }
       Array.prototype.forEach.call(catBox.querySelectorAll("button"), function(x){
+        x.setAttribute("aria-pressed", String(x === b));
+      });
+      renderResults();
+    });
+
+    // 身边细分（美食 / 消费 / 地图）
+    var subBox = document.getElementById("subFilter");
+    [["all","全部"],["美食","美食"],["消费","消费"],["地图","地图"]].forEach(function(p){
+      var b = document.createElement("button");
+      b.className = "chip"; b.textContent = p[1];
+      b.setAttribute("data-sub", p[0]);
+      b.setAttribute("aria-pressed", String(p[0] === "all"));
+      subBox.appendChild(b);
+    });
+    subBox.addEventListener("click", function(ev){
+      var b = ev.target.closest("button[data-sub]");
+      if(!b) return;
+      state.sub = b.getAttribute("data-sub");
+      Array.prototype.forEach.call(subBox.querySelectorAll("button"), function(x){
         x.setAttribute("aria-pressed", String(x === b));
       });
       renderResults();
