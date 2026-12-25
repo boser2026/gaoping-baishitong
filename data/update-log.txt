@@ -2,3 +2,6 @@
 known=1435 NEW=20 rows_total=1455 htmlKB=678
 release 7723169530346573009 finished
 push ok
+===== 2026-12-25 18:01 =====
+body backfill: 1287/1455 条内嵌正文（上限900字，168 条原文无正文段落保留摘要）
+release 7723179436942462252 finished

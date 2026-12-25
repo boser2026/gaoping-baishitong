@@ -67,8 +67,36 @@ function Get-Summary($url) {
     }
     $s = ($s -replace '<[^>]+>', '' -replace '&nbsp;', ' ' -replace '\s+', ' ').Trim()
     if ($s.Length -gt 70) { $s = $s.Substring(0, 70) }
-    return $s
-  } catch { return '' }
+    $bd = ''
+    $bm = [regex]::Match($h, '(?s)<div[^>]+class="[^"]*(?:content|article|TRS_Editor|view)[^"]*"[^>]*>(.*?)</div>')
+    if ($bm.Success) {
+      $pl = @(); $blen = 0; $btr = $false
+      foreach ($pm in [regex]::Matches($bm.Groups[1].Value, '(?s)<p[^>]*>(.*?)</p>')) {
+        $tx = ($pm.Groups[1].Value -replace '<[^>]+>', '' -replace '&nbsp;', ' ' -replace '\s+', ' ').Trim()
+        $tx = ($tx -replace '\|', ' ')
+        for ($ci = 0; $ci -lt 5; $ci++) {
+          $t2 = $tx -replace '([\u3000-\u9fff\u3400-\u4dbf]) ([\u3000-\u9fff\u3400-\u4dbf])', '$1$2'
+          if ($t2 -eq $tx) { break }
+          $tx = $t2
+        }
+        $tx = $tx -replace ' ?([，。：；、！？（）《》“”]) ?', '$1'
+        for ($ci = 0; $ci -lt 5; $ci++) {
+          $t2 = $tx -replace '([\u3000-\u9fff\u3400-\u4dbf0-9A-Za-z]) ([\u3000-\u9fff\u3400-\u4dbf0-9A-Za-z])', '$1$2'
+          if ($t2 -eq $tx) { break }
+          $tx = $t2
+        }
+        $tx = $tx -replace ' ?([，。：；、！？（）《》“”]) ?', '$1'
+        if ($tx.Length -lt 8) { continue }
+        if ($blen + $tx.Length -gt 900) { $r2 = 900 - $blen; if ($r2 -gt 40) { $pl += ($tx.Substring(0, $r2) + '……') }; $btr = $true; break }
+        $pl += $tx; $blen += $tx.Length
+      }
+      if ($pl.Count -gt 0) {
+        if (-not $btr) { $pl += '（全文完，出处原文含配图）' } else { $pl += '（后略，完整原文见下方出处链接）' }
+        $bd = ($pl -join '~~')
+      }
+    }
+    return [pscustomobject]@{ s = $s; b = $bd }
+  } catch { return [pscustomobject]@{ s = ''; b = '' } }
 }
 
 $existing = Get-Content -LiteralPath $rowsFile -Raw -Encoding UTF8
@@ -97,8 +125,9 @@ foreach ($c in $cols) {
   foreach ($it in $items) {
     $known[$it.key] = 1
     $url = $(if ($it.host -eq 'x') { $xg } else { $www }) + $it.key
-    $s = Get-Summary $url
-    $newRows += "$($it.c)|$($it.d)|$($it.host)$($it.key)|$($it.t)|$s"
+    $sb = Get-Summary $url
+    $s = $sb.s; $bd = $sb.b
+    $newRows += "$($it.c)|$($it.d)|$($it.host)$($it.key)|$($it.t)|$s|$bd"
   }
 }
 
