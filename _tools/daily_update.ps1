@@ -18,14 +18,16 @@ if (-not (Test-Path $rowsFile)) {
   Write-Output ("init rows=" + $lines.Count)
 }
 
+$script:badPages = 0
+
 function Scrape-New($bp, $path, $name, $pages, $known) {
   $found = @()
   for ($i = 0; $i -lt $pages; $i++) {
     $suffix = if ($i -eq 0) { 'index.shtml' } else { "index_$i.shtml" }
     try {
-      $r = Invoke-WebRequest -Uri ($bp + $path + '/' + $suffix) -UseBasicParsing -TimeoutSec 25
+      $r = Invoke-WebRequest -Uri ($bp.TrimEnd('/') + '/' + $path.TrimStart('/') + '/' + $suffix) -UseBasicParsing -TimeoutSec 25
       $h = [Text.Encoding]::UTF8.GetString($r.RawContentStream.ToArray())
-    } catch { continue }
+    } catch { $script:badPages++; Write-Output ('  FETCH_ERR ' + $name + '/' + $suffix + ' ' + $_.Exception.Message); continue }
     $ms = [regex]::Matches($h, 'href="([^"]*?)(\d{6})/t(\d{4})(\d{2})(\d{2})_(\d+)\.shtml"[^>]*>([^<]{4,80})')
     $f = 0
     foreach ($m in $ms) {
@@ -100,6 +102,8 @@ foreach ($c in $cols) {
   }
 }
 
+if ($script:badPages -ge 10) { Write-Output 'FETCH_FAIL all columns unreachable'; exit 2 }
+if ($script:badPages -gt 0) { Write-Output ('WARN_PARTIAL failed_cols=' + $script:badPages) }
 if ($newRows.Count -eq 0) {
   Write-Output 'NO_NEW'
 } else {
